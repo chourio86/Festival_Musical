@@ -1,26 +1,57 @@
-import {src,dest,watch, series} from 'gulp';
+
+import {
+    src,
+    dest,
+    watch,
+    series,
+    parallel
+} from 'gulp';
+
 import * as dartSass from 'sass';
 import gulpSass from 'gulp-sass';
 
 const sass = gulpSass(dartSass);
 
-export function js( done ) {
-    src('src/js/app.js')
-        .pipe( dest('build/js') ) 
-
-    done()
+// Procesar JavaScript
+export function js() {
+    return src('src/js/app.js')
+        .pipe(dest('build/js'));
 }
 
-export function css(done){
-    src('src/scss/app.scss')
-       .pipe(sass().on('error',sass.logError))
-       .pipe(dest('build/css'));
-
-       done();
+// Compilar Sass
+export function css() {
+    return src('src/scss/app.scss')
+        .pipe(sass().on('error', sass.logError))
+        .pipe(dest('build/css'));
 }
 
-export function dev(){
+// Copiar HTML
+export function html() {
+    return src('*.html')
+        .pipe(dest('build'));
+}
+
+// Copiar imágenes y otros recursos
+export function assets() {
+    return src([
+        'src/img/**/*',
+        'src/images/**/*'
+    ], { allowEmpty: true })
+        .pipe(dest('build'));
+}
+
+// Compilación de producción
+export const build = parallel(
+    js,
+    css,
+    html,
+    assets
+);
+
+// Desarrollo
+export function dev() {
     watch('src/scss/**/*.scss', css);
     watch('src/js/**/*.js', js);
 }
-export default series(js,css,dev)
+
+export default series(build, dev);
